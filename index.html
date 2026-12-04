@@ -531,26 +531,6 @@
   </section>
 
 
-  <!-- ---------- Resultados del concurso ---------- -->
-  <section class="results-section" id="resultadosSection">
-    <div class="results-card">
-      <div class="results-badge">🏆 RESULTADOS</div>
-      <h2 class="results-title">Los ganadores del concurso</h2>
-      <p class="results-subtitle">El puesto #1 es el premio principal.</p>
-
-      <div class="reveal-area">
-        <div class="timer-label">REVELACIÓN DE RESULTADOS</div>
-        <div id="revealTimer">00:00</div>
-        <button id="revealBtn" class="reveal-btn" type="button">
-          🔒 Revelar ganadores
-        </button>
-        <p id="revealMsg" class="reveal-msg">El botón estará disponible cuando tú decidas revelar los resultados.</p>
-      </div>
-
-      <div id="winnersList" class="winners-list" aria-live="polite"></div>
-    </div>
-  </section>
-
   <footer>
     Sorteo del Clan · Buena suerte a todos 🍀
   </footer>
@@ -677,108 +657,7 @@
   });
 
 
-  // ---------- Revelación de ganadores ----------
-  // Reemplaza SOLO los valores de GANADORES_CODIFICADOS por tus 10 nombres
-  // convertidos a Base64. No pongas los nombres directamente aquí.
-  const GANADORES_CODIFICADOS = [
-    "Q2hpY2hp",
-    "Q2hva28yMQ==",
-    "THRidWlsZA==",
-    "R3V0aQ==",
-    "R2VyeWdn",
-    "QXBvY2FsaXB0aWNv",
-    "TWxk",
-    "U3JNYXlzdGVy",
-    "TWF0aWFzIEdhcmNpYQ==",
-    "QW5kcmVzQWhlZG8="
-  ];
 
-  const revealBtn = document.getElementById('revealBtn');
-  const winnersList = document.getElementById('winnersList');
-  const revealMsg = document.getElementById('revealMsg');
-  const revealTimer = document.getElementById('revealTimer');
-
-  // Temporizador visual. Puedes cambiar 10 por los segundos que quieras.
-  let segundosRestantes = 10;
-  let revelado = false;
-
-  function actualizarTemporizador(){
-    const s = String(segundosRestantes).padStart(2, '0');
-    revealTimer.textContent = `00:${s}`;
-  }
-
-  actualizarTemporizador();
-  revealBtn.disabled = true;
-
-  const intervaloRevelacion = setInterval(() => {
-    segundosRestantes--;
-
-    if(segundosRestantes <= 0){
-      segundosRestantes = 0;
-      clearInterval(intervaloRevelacion);
-      actualizarTemporizador();
-      revealBtn.disabled = false;
-      revealMsg.textContent = 'El temporizador terminó. Cuando quieras, presiona el botón para revelar.';
-      revealMsg.style.color = 'var(--yellow)';
-      return;
-    }
-
-    actualizarTemporizador();
-  }, 1000);
-
-  function decodificar(texto){
-    try{
-      return decodeURIComponent(
-        atob(texto)
-          .split('')
-          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
-      );
-    }catch(error){
-      return atob(texto);
-    }
-  }
-
-  function revelarGanadores(){
-    if(revelado || segundosRestantes > 0) return;
-
-    revelado = true;
-    revealBtn.disabled = true;
-    revealBtn.textContent = '✓ Resultados revelados';
-    revealMsg.textContent = 'Estos son los resultados oficiales del concurso.';
-    revealMsg.style.color = 'var(--green)';
-
-    winnersList.innerHTML = '';
-
-    GANADORES_CODIFICADOS.forEach((codigo, index) => {
-      const row = document.createElement('div');
-      row.className = 'winner-row';
-
-      const puesto = document.createElement('div');
-      puesto.className = 'winner-place';
-      puesto.textContent = `#${index + 1}`;
-
-      const contenido = document.createElement('div');
-
-      const label = document.createElement('span');
-      label.className = 'winner-label';
-      label.textContent = index === 0 ? 'Premio principal' : `Puesto ${index + 1}`;
-
-      const nombre = document.createElement('span');
-      nombre.className = 'winner-name';
-      nombre.textContent = decodificar(codigo);
-
-      contenido.appendChild(label);
-      contenido.appendChild(nombre);
-      row.appendChild(puesto);
-      row.appendChild(contenido);
-      winnersList.appendChild(row);
-
-      setTimeout(() => row.classList.add('show'), index * 350);
-    });
-  }
-
-  revealBtn.addEventListener('click', revelarGanadores);
 
 </script>
 
