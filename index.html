@@ -485,6 +485,105 @@
     .winner-place{width:42px;height:42px;}
   }
 
+
+  /* ---------- Ganadores: cuenta regresiva y revelación ---------- */
+  .new-winners-section{
+    max-width:760px;
+    margin:70px auto 35px;
+    padding:0 20px;
+  }
+  .new-winners-card{
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255,63,176,0.13), transparent 42%),
+      var(--panel);
+    border:1px solid rgba(255,255,255,0.09);
+    border-radius:24px;
+    padding:30px 24px 28px;
+    box-shadow:0 24px 60px rgba(0,0,0,0.38);
+    text-align:center;
+  }
+  .new-winners-title{
+    font-family:'Baloo 2',sans-serif;
+    font-size:clamp(1.8rem,5vw,2.6rem);
+    margin:0 0 8px;
+    color:var(--text-main);
+  }
+  .new-winners-count-label{
+    color:var(--text-muted);
+    font-size:.9rem;
+    font-weight:800;
+    letter-spacing:1px;
+  }
+  #ganadoresCountdown{
+    margin:5px 0 18px;
+    font-family:'Baloo 2',sans-serif;
+    font-size:clamp(3rem,11vw,5rem);
+    line-height:1;
+    font-weight:800;
+    color:var(--cyan);
+    text-shadow:0 0 28px rgba(36,224,255,.35);
+  }
+  #ganadoresMensaje{
+    color:var(--yellow);
+    font-weight:800;
+    margin:0 0 18px;
+  }
+  .new-winners-list[hidden]{display:none;}
+  .new-winners-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:20px;
+  }
+  .new-winner-row{
+    display:grid;
+    grid-template-columns:58px 1fr;
+    align-items:center;
+    min-height:64px;
+    padding:8px 14px 8px 8px;
+    border-radius:17px;
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.07);
+    text-align:left;
+    opacity:0;
+    transform:translateY(18px) scale(.98);
+  }
+  .new-winner-row.show{
+    animation:winnerIn .55s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .new-winner-place{
+    width:46px;
+    height:46px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    font-family:'Baloo 2',sans-serif;
+    font-size:1.15rem;
+    font-weight:800;
+    color:var(--bg-deep);
+    background:linear-gradient(135deg,var(--violet),var(--cyan));
+  }
+  .new-winner-row:first-child{
+    border-color:rgba(255,210,63,.45);
+    background:linear-gradient(90deg,rgba(255,210,63,.11),rgba(255,255,255,.035));
+    box-shadow:0 10px 28px rgba(255,210,63,.08);
+  }
+  .new-winner-row:first-child .new-winner-place{
+    background:linear-gradient(135deg,var(--yellow),var(--orange));
+  }
+  .new-winner-name{
+    color:var(--text-main);
+    font-family:'Baloo 2',sans-serif;
+    font-size:1.2rem;
+    font-weight:800;
+    word-break:break-word;
+  }
+  @media (max-width:480px){
+    .new-winners-card{padding:24px 15px;}
+    .new-winner-row{grid-template-columns:52px 1fr;}
+    .new-winner-place{width:42px;height:42px;}
+  }
+
 </style>
 </head>
 <body>
@@ -530,6 +629,17 @@
     <div id="listaParticipantes"></div>
   </section>
 
+
+
+  <section class="new-winners-section" id="ganadoresSection">
+    <div class="new-winners-card">
+      <h2 class="new-winners-title">🏆 Ganadores</h2>
+      <div class="new-winners-count-label">LOS GANADORES SE REVELARÁN EN</div>
+      <div id="ganadoresCountdown" aria-live="polite">10</div>
+      <p id="ganadoresMensaje">Ganadores en 10 segundos</p>
+      <div id="ganadoresLista" class="new-winners-list" aria-live="polite" hidden></div>
+    </div>
+  </section>
 
   <footer>
     Sorteo del Clan · Buena suerte a todos 🍀
@@ -658,6 +768,67 @@
 
 
 
+
+
+  // ---------- Cuenta regresiva y revelación de ganadores ----------
+  // Se reinicia automáticamente cada vez que alguien abre o recarga la página.
+  const nombresGanadores = [
+    "Odinledd",
+    "Tottu",
+    "L.L",
+    "Nathan",
+    "Lank",
+    "Striker",
+    "Ryan",
+    "Mcpollo",
+    "Huevin",
+    "Bullet08",
+    "Shevon",
+    "Naranjoski",
+    "JosseDR",
+    "Galvez",
+    "Eldelatienda9191919"
+  ];
+
+  const ganadoresCountdown = document.getElementById('ganadoresCountdown');
+  const ganadoresMensaje = document.getElementById('ganadoresMensaje');
+  const ganadoresLista = document.getElementById('ganadoresLista');
+  let segundosGanadores = 10;
+
+  const intervaloGanadores = setInterval(() => {
+    segundosGanadores--;
+
+    if (segundosGanadores > 0) {
+      ganadoresCountdown.textContent = String(segundosGanadores);
+      ganadoresMensaje.textContent = `Ganadores en ${segundosGanadores} segundos`;
+      return;
+    }
+
+    clearInterval(intervaloGanadores);
+    ganadoresCountdown.textContent = '¡YA!';
+    ganadoresMensaje.textContent = 'Estos son los ganadores del sorteo:';
+    ganadoresMensaje.style.color = 'var(--green)';
+    ganadoresLista.hidden = false;
+
+    nombresGanadores.forEach((nombre, index) => {
+      const fila = document.createElement('div');
+      fila.className = 'new-winner-row';
+
+      const puesto = document.createElement('div');
+      puesto.className = 'new-winner-place';
+      puesto.textContent = `#${index + 1}`;
+
+      const nombreElemento = document.createElement('span');
+      nombreElemento.className = 'new-winner-name';
+      nombreElemento.textContent = nombre;
+
+      fila.appendChild(puesto);
+      fila.appendChild(nombreElemento);
+      ganadoresLista.appendChild(fila);
+
+      setTimeout(() => fila.classList.add('show'), index * 180);
+    });
+  }, 1000);
 
 </script>
 
